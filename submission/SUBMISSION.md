@@ -35,9 +35,9 @@ AI agents · MCP · agent reliability · verification · idempotency · payments
 | Public GitHub repository | https://github.com/Hoya1203/countercheck |
 | Demo / application URL | https://countercheck.pages.dev/ |
 | Demo platform | Cloudflare Pages (static, no backend) |
-| Recorded demo video | _to be recorded (script in `submission/DEMO_SCRIPT.md`)_ |
+| Recorded demo video | `submission/demo.mp4` — 2:08, 1440×900, H.264, screen-recorded from the live demo (storyboard in `submission/DEMO_SCRIPT.md`) |
 | Cover image | `submission/cover.png` (16:9) |
-| Slides | _to be exported from `submission/slides.html`_ |
+| Slides | `submission/slides.pdf` (6 pages, exported from `submission/slides.html`) |
 
 ## What a judge should try, in order
 
