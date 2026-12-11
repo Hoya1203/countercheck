@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Countercheck — slides</title>
+    <style>
+      @page { size: 11in 8.5in; margin: 0; }
+      * { box-sizing: border-box; margin: 0; }
+      html, body { -webkit-print-color-adjust: exact; print-color-adjust: exact; background: #090c0e; }
+      body { background: #050708; font-family: "Inter", -apple-system, "Segoe UI", system-ui, sans-serif; color: #e9eff1; }
+      .slide {
+        width: 11in; height: 8.5in; padding: 56px 64px; position: relative; overflow: hidden;
+        background: radial-gradient(900px 420px at 88% 0%, #14312a 0%, transparent 60%), #090c0e;
+        border-bottom: 1px solid #1d262b; page-break-after: always; display: flex; flex-direction: column;
+      }
+      .slide:last-child { page-break-after: auto; }
+      .kicker { font-family: ui-monospace, Menlo, monospace; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: #56666d; }
+      h1 { font-size: 54px; line-height: 1.05; letter-spacing: -.03em; margin-top: 22px; font-weight: 660; }
+      h1 em { font-style: normal; color: #5be08a; }
+      h2 { font-size: 31px; letter-spacing: -.02em; margin-top: 10px; font-weight: 640; }
+      p.lead { font-size: 19px; color: #a9bcc1; line-height: 1.55; margin-top: 18px; max-width: 900px; }
+      .foot { position: absolute; left: 64px; right: 64px; bottom: 28px; display: flex; justify-content: space-between; font-family: ui-monospace, Menlo, monospace; font-size: 12px; color: #3f4d54; letter-spacing: .06em; }
+      table { width: 100%; border-collapse: collapse; margin-top: 22px; font-size: 14.5px; }
+      th { text-align: left; font-family: ui-monospace, Menlo, monospace; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: #56666d; font-weight: 500; padding: 8px 12px; border-bottom: 1px solid #24313a; }
+      td { padding: 9px 10px; border-bottom: 1px solid #162024; color: #c3d1d5; vertical-align: top; }
+      td code, .mono { font-family: ui-monospace, Menlo, monospace; font-size: 13.5px; color: #9fb4bb; }
+      .ok { color: #5be08a; } .warn { color: #f2c14e; } .bad { color: #ff6f61; }
+      .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-top: 30px; }
+      .card { border: 1px solid #1d262b; background: #0e1316; padding: 18px 18px; border-radius: 3px; }
+      .card h3 { font-size: 16px; margin: 0 0 8px; font-weight: 600; }
+      .card p { font-size: 13.5px; color: #8b9fa7; line-height: 1.5; }
+      .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-top: 34px; }
+      .kpi { border-top: 1px solid #24313a; padding-top: 12px; }
+      .kpi b { display: block; font-family: ui-monospace, Menlo, monospace; font-size: 34px; color: #5be08a; font-weight: 500; }
+      .kpi span { font-size: 13px; color: #8b9fa7; }
+      ul { margin-top: 20px; padding-left: 20px; color: #b6c6cb; font-size: 16.5px; line-height: 1.7; }
+      ul li::marker { color: #5be08a; }
+      .two { display: grid; grid-template-columns: 1.1fr .9fr; gap: 34px; align-items: start; }
+      .quote { border-left: 2px solid #24313a; padding-left: 18px; margin-top: 24px; font-size: 18px; color: #d7e2e5; line-height: 1.55; }
+      .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 24px; font-family: ui-monospace, Menlo, monospace; font-size: 13px; }
+      .chip { border: 1px solid #24313a; padding: 5px 10px; color: #8b9fa7; }
+      .chip.ok { color: #5be08a; border-color: #1e3d2c; }
+      .chip.bad { color: #ff6f61; border-color: #3d2320; }
+      .chip.warn { color: #f2c14e; border-color: #3d361e; }
+    </style>
+  </head>
+  <body>
+    <section class="slide">
+      <div class="kicker">Agent Stack 48 · Track 02 — Tools &amp; Toolkits for AI Agents</div>
+      <h1>No agent gets to say “done”.<br /><em>Evidence does.</em></h1>
+      <p class="lead">
+        Countercheck is an evidence gate for agent outcomes. Before an agent reports back, the claim is re-derived from
+        independent read-only sources — order service, payment ledger, fulfillment, outbox — and returned with a verdict and
+        the only actions it may take next.
+      </p>
+      <div class="chips">
+        <span class="chip ok">verified</span><span class="chip warn">verified_degraded</span><span class="chip bad">contradicted</span>
+        <span class="chip bad">absent</span><span class="chip bad">partial</span><span class="chip bad">duplicated</span><span class="chip warn">inconclusive</span>
+      </div>
+      <div class="foot"><span>countercheck.pages.dev</span><span>MIT · Node 20+ · zero dependencies</span></div>
+    </section>
+
+    <section class="slide">
+      <div class="kicker">The gap</div>
+      <h2>Agents fail between the transport and the world</h2>
+      <table>
+        <thead><tr><th>What the agent saw</th><th>What actually happened</th><th>What it said</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">HTTP 200 {ok:true}</td><td>the handler swallowed its own error; nothing was written</td><td class="bad">“Order confirmed”</td></tr>
+          <tr><td class="mono">504 Gateway Timeout</td><td>the capture landed before the gateway gave up</td><td class="bad">“Payment failed — retrying”</td></tr>
+          <tr><td class="mono">HTTP 200 {status:"declined"}</td><td>the card was declined; only the status code was read</td><td class="bad">“Payment complete”</td></tr>
+          <tr><td class="mono">200 on the second attempt</td><td>the first attempt already charged the card</td><td class="bad">“You paid 49,000 KRW” ×2</td></tr>
+        </tbody>
+      </table>
+      <p class="lead">Four of the eight bundled scenarios are those four rows. Each is replayable, deterministic, and asserted by a test.</p>
+      <div class="foot"><span>04 / the failure modes</span><span>countercheck</span></div>
+    </section>
+
+    <section class="slide">
+      <div class="kicker">How it works</div>
+      <h2>Claim → probe → concord → decide</h2>
+      <div class="grid">
+        <div class="card"><h3>1. Claim</h3><p>Action, idempotency key, expected state — and separately, what the agent <em>believes</em> happened. “I think it failed” and “I think it worked” are different claims.</p></div>
+        <div class="card"><h3>2. Probe</h3><p>Read-only sources with a consistency point. Absence counts only when the source reflects writes from before the claim. A replica 400 ms behind is a wait, not a failure.</p></div>
+        <div class="card"><h3>3. Concord</h3><p>Matching is counted across <em>independent</em> sources. One match is <span class="mono warn">verified_degraded</span> — a cache is not a second witness.</p></div>
+        <div class="card"><h3>4. Decide</h3><p>Six verdicts → six decisions. Money or irreversibility comes back with <span class="mono">requires_human_approval: true</span>.</p></div>
+      </div>
+      <div class="quote">The two invariants are tests, not prose: a retry is only allowed on a proven absence, and no compensation happens without a human.</div>
+      <div class="foot"><span>the gate</span><span>countercheck</span></div>
+    </section>
+
+    <section class="slide">
+      <div class="kicker">Verdicts → decisions</div>
+      <h2>What the agent may do next</h2>
+      <table>
+        <thead><tr><th>Verdict</th><th>Meaning</th><th>Decision</th><th>Retry</th><th>Human</th></tr></thead>
+        <tbody>
+          <tr><td class="ok">verified</td><td>≥2 independent sources agree</td><td class="mono">settle / adopt</td><td>no</td><td>no</td></tr>
+          <tr><td class="warn">verified_degraded</td><td>exactly one source agrees</td><td class="mono">hand_off</td><td>no</td><td>yes</td></tr>
+          <tr><td class="bad">contradicted</td><td>a source contradicts the claim</td><td class="mono">escalate</td><td>no</td><td>yes</td></tr>
+          <tr><td class="bad">absent</td><td>the effect does not exist</td><td class="mono">retry_safe</td><td><b>once, same key</b></td><td>no</td></tr>
+          <tr><td class="bad">partial</td><td>money moved, goods did not</td><td class="mono">compensate</td><td>no</td><td>yes</td></tr>
+          <tr><td class="bad">duplicated</td><td>the effect landed twice</td><td class="mono">compensate</td><td>no</td><td>yes</td></tr>
+          <tr><td class="warn">inconclusive</td><td>no readable source</td><td class="mono">hand_off</td><td>no</td><td>yes</td></tr>
+        </tbody>
+      </table>
+      <div class="foot"><span>05 / decisions</span><span>countercheck</span></div>
+    </section>
+
+    <section class="slide">
+      <div class="kicker">What is built</div>
+      <h2>A toolkit, not a demo page</h2>
+      <div class="kpis">
+        <div class="kpi"><b>8</b><span>replayable failure modes</span></div>
+        <div class="kpi"><b>31</b><span>tests, all green</span></div>
+        <div class="kpi"><b>6</b><span>MCP tools for agents</span></div>
+        <div class="kpi"><b>0</b><span>dependencies, Node 20+</span></div>
+      </div>
+      <ul>
+        <li><b>CLI</b> — run one scenario or all, JSON output, hash-chained ledger with a tamper check.</li>
+        <li><b>MCP server (stdio)</b> — an agent calls <span class="mono">countercheck_verify_claim</span> before it reports back; <span class="mono">countercheck_check_ledger</span> audits a chain it was handed.</li>
+        <li><b>HTTP adapter</b> — four read-only endpoints; <span class="mono">bin/mock-world.js</span> is the reference service, so the gate works over the wire, not only in-process.</li>
+        <li><b>Browser demo</b> — the same modules imported directly, no build step; every scenario replays in the page.</li>
+      </ul>
+      <div class="foot"><span>06 / the build</span><span>countercheck</span></div>
+    </section>
+
+    <section class="slide">
+      <div class="kicker">Scope</div>
+      <h2>What it does not do</h2>
+      <ul>
+        <li>It does not call production systems for you. The sandbox is a reference world; a deployment writes four small read functions per source.</li>
+        <li>It does not replace idempotency — it makes the absence of it visible before the second charge lands.</li>
+        <li>It does not decide that a refund should happen. It returns one <em>proposed</em>, with evidence attached, for a person to approve.</li>
+        <li>The eight failure modes are deterministic re-creations, not recorded traffic. The verdicts are real; the shop is not.</li>
+      </ul>
+      <div class="quote">Next: wire it into a real merchant sandbox (Stripe/PortOne test mode), publish the SDK, and add a “verification receipt” link a customer can open.</div>
+      <div class="foot"><span>countercheck.pages.dev · github.com/Hoya1203/countercheck</span><span>MIT</span></div>
+    </section>
+  </body>
+</html>
