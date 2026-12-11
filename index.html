@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Countercheck — no "done" without evidence</title>
+    <meta
+      name="description"
+      content="An evidence gate for AI agent outcomes. The agent's claim is re-derived from independent sources before it reaches a human: verified, contradicted, absent, partial, duplicated, or inconclusive."
+    />
+    <link rel="stylesheet" href="./web/styles.css" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>◱</text></svg>" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="mark" aria-hidden="true"></span>
+        <div>
+          <h1>Countercheck</h1>
+          <p class="sub">No agent gets to say “done”. Evidence does.</p>
+        </div>
+      </div>
+      <nav class="topnav">
+        <a href="#matrix">Matrix</a>
+        <a href="#how">How it works</a>
+        <a href="#mcp">MCP</a>
+        <a href="https://github.com/Hoya1203/countercheck" rel="noopener">GitHub</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="intro">
+        <p class="lede">
+          An agent that books, pays, or files something reports success from an HTTP status code. The status code is the
+          transport talking, not the world. <strong>Countercheck</strong> takes the claim and re-derives the outcome from
+          independent, read-only sources — the order service, the payment ledger, the fulfillment feed, the outbox — and
+          returns a verdict plus what the agent may do next.
+        </p>
+        <div class="pillars">
+          <div><span class="k">6</span><span class="v">verdicts, one of which is “I don’t know”</span></div>
+          <div><span class="k">≥2</span><span class="v">independent sources before “verified”</span></div>
+          <div><span class="k">0</span><span class="v">blind retries after a lost response</span></div>
+          <div><span class="k">SHA-256</span><span class="v">hash-chained evidence ledger</span></div>
+        </div>
+      </section>
+
+      <section class="workspace" aria-label="Scenario replay">
+        <aside class="scenarios">
+          <h2 class="label">Scenarios <span id="scenario-count" class="count"></span></h2>
+          <ol id="scenario-list" class="scenario-list"></ol>
+          <button id="run-all" class="ghost">Replay all eight</button>
+        </aside>
+
+        <div class="detail" id="detail" aria-live="polite">
+          <div class="placeholder">Pick a scenario to replay it in this browser.</div>
+        </div>
+      </section>
+
+      <section id="matrix" class="matrix">
+        <h2 class="label">The matrix</h2>
+        <p class="note">
+          Every row is replayed live in this page, on a virtual clock, from the same engine the CLI and the MCP server
+          use. Click a row to open it.
+        </p>
+        <div id="matrix-body" class="matrix-body"></div>
+        <div id="matrix-summary" class="matrix-summary"></div>
+      </section>
+
+      <section id="how" class="how">
+        <h2 class="label">How it works</h2>
+        <div class="cols">
+          <article>
+            <h3>1. Claim</h3>
+            <p>
+              The agent hands over what it is about to say: the action, the idempotency key, the expected state, and
+              whether it believes the call succeeded or failed. “I think it failed” and “I think it worked” are different
+              claims and get different decisions.
+            </p>
+          </article>
+          <article>
+            <h3>2. Probe</h3>
+            <p>
+              Read-only sources are consulted with a consistency point: absence counts only if the source is known to
+              reflect writes from before the claim. A read replica 400&nbsp;ms behind is not a failure, it is a wait.
+            </p>
+          </article>
+          <article>
+            <h3>3. Concord</h3>
+            <p>
+              Matching is counted across independent sources. One source is a single point of failure, and a cache is not
+              a witness: one match returns <em>verified_degraded</em>, which is not permission to declare done.
+            </p>
+          </article>
+          <article>
+            <h3>4. Decide</h3>
+            <p>
+              Six verdicts map to six decisions: settle, adopt, retry once, escalate, compensate, hand off. Anything that
+              moves money or cannot be undone comes back requiring human approval.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section id="mcp" class="mcp">
+        <h2 class="label">Use it from an agent</h2>
+        <div class="cols two">
+          <article>
+            <h3>MCP server (stdio, zero dependencies)</h3>
+            <pre><code>{
+  "mcpServers": {
+    "countercheck": {
+      "command": "node",
+      "args": ["/absolute/path/to/countercheck/bin/mcp.js"]
+    }
+  }
+}</code></pre>
+            <p class="note">
+              Tools: <code>countercheck_list_scenarios</code>, <code>countercheck_run_scenario</code>,
+              <code>countercheck_verify_claim</code>, <code>countercheck_explain_verdict</code>,
+              <code>countercheck_check_ledger</code>.
+            </p>
+          </article>
+          <article>
+            <h3>Terminal</h3>
+            <pre><code>node bin/countercheck.js list
+node bin/countercheck.js run --scenario all
+node bin/countercheck.js run --scenario timeout-after-commit --json
+node bin/countercheck.js ledger</code></pre>
+            <p class="note">
+              The ledger prints a hash chain over every verdict, so a later reader can tell whether a verdict was
+              rewritten after the fact.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="limits">
+        <h2 class="label">What it does not do</h2>
+        <ul>
+          <li>It does not call your production systems for you: the sandbox is a reference world, and every deployment brings its own probe adapters.</li>
+          <li>It does not replace idempotency. It makes the absence of it visible before the second charge lands.</li>
+          <li>It does not decide that a refund should happen. It decides that one is <em>proposed</em>, with the evidence attached, for a human to approve.</li>
+          <li>The sandbox failure modes are deterministic re-creations, not recorded traffic. The verdicts are real; the shop is not.</li>
+        </ul>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span>Countercheck · Agent Stack 48 · MIT</span>
+      <span class="seal" id="seal">evidence engine loading…</span>
+    </footer>
+
+    <script type="module" src="./web/app.js"></script>
+  </body>
+</html>

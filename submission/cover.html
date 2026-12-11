@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Countercheck — cover</title>
+    <style>
+      * { box-sizing: border-box; margin: 0; }
+      body { background: #050708; display: grid; place-items: center; min-height: 100vh; font-family: "Inter", -apple-system, "Segoe UI", system-ui,
+        sans-serif; }
+      #cover {
+        width: 1200px; height: 675px; position: relative; overflow: hidden; color: #e9eff1;
+        background:
+          radial-gradient(900px 420px at 82% 8%, #14312a 0%, transparent 62%),
+          radial-gradient(700px 380px at 6% 92%, #10222c 0%, transparent 60%),
+          #090c0e;
+        border: 1px solid #1d262b;
+      }
+      #cover::before {
+        content: ""; position: absolute; inset: 0;
+        background-image: linear-gradient(#131c20 1px, transparent 1px), linear-gradient(90deg, #131c20 1px, transparent 1px);
+        background-size: 48px 48px; opacity: .35;
+        mask-image: radial-gradient(80% 70% at 50% 40%, #000 20%, transparent 80%);
+      }
+      .inner { position: relative; padding: 56px 64px; height: 100%; display: flex; flex-direction: column; }
+      .top { display: flex; align-items: center; justify-content: space-between; font-family: ui-monospace, Menlo, monospace; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: #7e939b; }
+      .brand { display: flex; align-items: center; gap: 12px; color: #e9eff1; letter-spacing: .02em; text-transform: none; font-size: 16px; font-weight: 650; font-family: inherit; }
+      .mark { width: 20px; height: 20px; border: 1px solid #5be08a; position: relative; }
+      .mark::after { content: ""; position: absolute; inset: 5px; border: 1px solid #5be08a; opacity: .55; }
+      h1 { margin-top: 74px; font-size: 74px; line-height: 1.03; letter-spacing: -.035em; font-weight: 660; }
+      h1 em { font-style: normal; color: #5be08a; }
+      .sub { margin-top: 20px; font-size: 20px; color: #a9bcc1; max-width: 760px; line-height: 1.5; }
+      .verdicts { margin-top: auto; display: flex; flex-wrap: wrap; gap: 10px; font-family: ui-monospace, Menlo, monospace; font-size: 14px; }
+      .v { border: 1px solid #24313a; padding: 7px 12px; border-radius: 2px; color: #8b9fa7; }
+      .v.ok { color: #5be08a; border-color: #1e3d2c; }
+      .v.bad { color: #ff6f61; border-color: #3d2320; }
+      .v.warn { color: #f2c14e; border-color: #3d361e; }
+      .foot { margin-top: 28px; display: flex; justify-content: space-between; font-family: ui-monospace, Menlo, monospace; font-size: 13px; color: #56666d; letter-spacing: .06em; }
+    </style>
+  </head>
+  <body>
+    <div id="cover">
+      <div class="inner">
+        <div class="top">
+          <div class="brand"><span class="mark"></span>Countercheck</div>
+          <div>Agent Stack 48 · Track 02 · Tools &amp; Toolkits</div>
+        </div>
+        <h1>No agent gets<br />to say “done”.<br /><em>Evidence does.</em></h1>
+        <p class="sub">
+          An evidence gate for agent outcomes. The claim is re-derived from independent read-only sources before it reaches
+          a person — and what moves money comes back with a human attached.
+        </p>
+        <div class="verdicts">
+          <span class="v ok">verified</span>
+          <span class="v warn">verified_degraded</span>
+          <span class="v bad">contradicted</span>
+          <span class="v bad">absent</span>
+          <span class="v bad">partial</span>
+          <span class="v bad">duplicated</span>
+          <span class="v warn">inconclusive</span>
+        </div>
+        <div class="foot"><span>countercheck.pages.dev</span><span>MCP · CLI · HTTP · MIT</span></div>
+      </div>
+    </div>
+  </body>
+</html>
